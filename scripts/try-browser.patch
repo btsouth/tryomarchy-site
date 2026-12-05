@@ -1,16 +1,16 @@
 --- a/src/astro/pages/TryPage.tsx
 +++ b/src/astro/pages/TryPage.tsx
-@@ -1,7 +1,8 @@
+@@ -1,7 +1,7 @@
  import { useRef, useState } from 'react'
  import { t } from '@/i18n/site'
- import { scrollToAnchor } from '@/lib/anchor-scroll'
+-import { scrollToAnchor } from '@/lib/anchor-scroll'
 -import { LINUX_INSTALLER, LINUX_REPO as LINUX } from '@/lib/try-linux'
 +import { BROWSER_DEMO } from '@/lib/try-browser'
 +import { cn } from '@/lib/utils'
  import { latestMacDownload, MAC_RELEASES } from '@/lib/try-mac'
  import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
  import { HeroNavGhost } from '@/components/SiteHeader'
-@@ -13,8 +14,8 @@
+@@ -13,8 +13,8 @@
    DownloadIcon,
    ArrowUpRightIcon,
  } from '@/components/icons'
@@ -19,9 +19,9 @@
 +import { GlobeIcon } from '@/components/icons/GlobeIcon'
 +import { Button, buttonVariants } from '@/components/ui/button'
  import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-
+ 
  const MAC = 'https://github.com/omacom/try-omarchy'
-@@ -61,12 +62,12 @@
+@@ -61,12 +61,12 @@
        'Omarchy in a Windows app, with guided setup and GPU acceleration.',
      ),
      features: [
@@ -36,7 +36,7 @@
      ),
      download: `${WINDOWS}/releases/latest/download/TryOmarchy.exe`,
      label: t('Download for Windows'),
-@@ -79,60 +80,46 @@
+@@ -79,60 +79,46 @@
          'Choose where to store Omarchy. If prompted, allow Windows Hypervisor Platform, restart, and reopen the app.',
        ),
        t(
@@ -79,7 +79,7 @@
      ],
    },
  ]
-
+ 
 +const browser = {
 +  id: 'browser',
 +  name: t('Omarchy in your browser'),
@@ -120,7 +120,7 @@
      ),
    ],
  ]
-@@ -140,25 +127,25 @@
+@@ -140,47 +126,29 @@
    [
      t('Does this replace my operating system?'),
      t(
@@ -132,7 +132,7 @@
      t('Is this the full Omarchy desktop?'),
      t(
 -      'Yes. You get the Omarchy desktop, themes, and Linux apps. Hardware support and host integration differ between Mac, Windows and Linux. Performance depends on your computer; video decoding on Mac is currently CPU-only.',
-+      'Yes. The browser demo streams an Omarchy desktop and gives you a fresh session each time. The desktop apps let you install Linux apps and keep your setup.',
++      'Yes, in the Mac and Windows apps, where you can install Linux apps and keep your setup. The browser demo is a lighter preview. Each session starts fresh, runs for a limited time, and has no audio or GPU effects.',
      ),
    ],
    [
@@ -150,7 +150,29 @@
      ),
    ],
  ]
-@@ -269,11 +256,11 @@
+ 
+-function scrollToDownload(event: React.MouseEvent, id: string) {
+-  if (
+-    event.defaultPrevented ||
+-    event.button !== 0 ||
+-    event.metaKey ||
+-    event.ctrlKey ||
+-    event.shiftKey ||
+-    event.altKey
+-  )
+-    return
+-  const target = document.getElementById(id)
+-  if (!target) return
+-  event.preventDefault()
+-  // Keep repeated clicks on this page, without invoking the homepage hash helper.
+-  window.history.replaceState(window.history.state, '', `#${id}`)
+-  scrollToAnchor(target, true)
+-}
+-
+ function MacDownloadButton() {
+   const [loading, setLoading] = useState(false)
+   const pending = useRef(false)
+@@ -269,27 +237,22 @@
              >
                {t('The full Omarchy desktop.')}
                <br />
@@ -164,7 +186,25 @@
                )}
              </p>
              <div
-@@ -298,10 +285,17 @@
+               data-hero-cta
+-              className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"
++              className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap"
+             >
+               {platforms.map(({ id, icon: Icon, label }) => (
+                 <Button
+                   key={id}
+                   nativeButton={false}
+-                  render={
+-                    <a
+-                      href={`#${id}`}
+-                      onClick={(event) => scrollToDownload(event, id)}
+-                    />
+-                  }
++                  render={<a href={`#${id}`} />}
+                   size="lg"
+                   variant="outline"
+                 >
+@@ -298,10 +261,17 @@
                    <DownloadIcon />
                  </Button>
                ))}
@@ -184,18 +224,18 @@
              </p>
            </div>
          </div>
-@@ -323,10 +317,6 @@
-               <TabsTrigger value="windows" className="px-4">
+@@ -324,10 +294,6 @@
                  <WindowsIcon />
                  {t('Windows')}
--              </TabsTrigger>
+               </TabsTrigger>
 -              <TabsTrigger value="linux" className="px-4">
 -                <LinuxIcon />
 -                {t('Linux')}
-               </TabsTrigger>
+-              </TabsTrigger>
              </TabsList>
            </div>
-@@ -374,28 +364,6 @@
+           <TabsContent value="mac">
+@@ -374,28 +340,6 @@
                </figcaption>
              </figure>
            </TabsContent>
@@ -224,7 +264,7 @@
          </Tabs>
        </section>
        <section className={section}>
-@@ -426,11 +394,11 @@
+@@ -426,11 +370,11 @@
            <SectionHeading
              title={t('Try Omarchy on your computer')}
              description={t(
@@ -239,7 +279,7 @@
                ({
                  id,
                  name,
-@@ -447,37 +415,50 @@
+@@ -447,37 +391,50 @@
                  <article
                    key={id}
                    id={id}
@@ -316,7 +356,7 @@
                    ) : (
                      <Button
                        nativeButton={false}
-@@ -489,25 +470,34 @@
+@@ -489,25 +446,34 @@
                        {label}
                      </Button>
                    )}
@@ -366,7 +406,7 @@
          </div>
        </section>
        <section className={section}>
-@@ -516,7 +506,7 @@
+@@ -516,7 +482,7 @@
              title={t('Up and running.')}
              description={t('Three steps to your Linux desktop.')}
            />
@@ -394,7 +434,7 @@
 +import { GlobeIcon } from '@/components/icons/GlobeIcon'
 +import { buttonVariants } from '@/components/ui/button'
  import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-
+ 
  const HELP = `${LINUX_REPO}/blob/master/docs/LINUX-HELP.md`
 -const TESTING = `${LINUX_REPO}/blob/master/docs/LINUX-HARDWARE-TESTING.md`
  const wrap = 'mx-auto max-w-6xl px-5 sm:px-8'
@@ -417,7 +457,7 @@
 +    'Share files through your desktop’s file chooser or a folder you pick. The Flatpak can read KDE keyboard settings and has permission to start programs outside its sandbox. Try Omarchy uses this to list your host apps and open the ones you allow in Settings.',
    ),
  ]
-
+ 
 @@ -121,12 +122,6 @@
      </>,
    ],
@@ -431,11 +471,10 @@
      t('How do I get my keyboard back?'),
      t(
        'On Wayland, Super and your other shortcuts go to Omarchy while its window is focused. On X11, Omarchy captures the keyboard only while the pointer is over its window; move it out to use your desktop’s shortcuts. Ctrl+Alt+G releases the keyboard until you click the window again. Ctrl+Alt+F switches fullscreen.',
-@@ -137,17 +132,6 @@
-     t(
+@@ -138,17 +133,6 @@
        'Uninstalling keeps your VM unless you also delete the app’s data, so reinstalling picks up where you left off. Delete this VM in the app’s home screen menu removes a VM in the app’s default storage. A VM in a folder you chose yourself stays there even if you uninstall the app and delete its data.',
      ),
--  ],
+   ],
 -  [
 -    t('What is not in the Linux app yet?'),
 -    <>
@@ -446,9 +485,10 @@
 -        {t('See the hardware testing checklist.')}
 -      </a>
 -    </>,
-   ],
+-  ],
  ]
-
+ 
+ export function TryLinuxPage() {
 @@ -167,36 +151,26 @@
            style={{ fontFamily: 'var(--font-mono)' }}
            className="mx-auto max-w-3xl text-2xl leading-snug font-medium tracking-tight text-text sm:text-3xl"
