@@ -21,7 +21,13 @@
  import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
  const MAC = 'https://github.com/omacom/try-omarchy'
-@@ -66,7 +67,7 @@
+@@ -61,12 +62,12 @@
+       'Omarchy in a Windows app, with guided setup and GPU acceleration.',
+     ),
+     features: [
+-      t('GPU acceleration with a CPU fallback'),
++      t('GPU acceleration with CPU fallback'),
+       t('Clipboard, file transfers, and a shared folder'),
        t('Setup may enable virtualization and require a restart'),
      ],
      note: t(
