@@ -45,13 +45,17 @@ with tempfile.TemporaryDirectory(prefix='tryomarchy-native-') as temp:
     else:
         run('npm', 'ci', cwd=work)
 
-    # Hosting and navigation changes only. Shared header, footer, shaders, theme
-    # picker, styles, icons, and fonts are reused, with only link destinations adapted.
+    # The standalone site promotes the browser demo and keeps Linux setup in
+    # the archive. Shared components still come from the pinned source.
+    run('git', 'apply', str(ROOT / 'scripts/try-browser.patch'), cwd=work)
+    (work / 'src/lib/try-browser.ts').write_text(
+        "export const BROWSER_DEMO = 'https://tryomarchy.dev/'\n"
+    )
     (work / 'src/pages/index.astro').write_text('''---
 import Base from '../layouts/Base.astro'
 import { TryPage } from '@/astro/pages/TryPage'
 ---
-<Base title="Try Omarchy on Mac, Windows and Linux" description="Explore the Omarchy Linux desktop in a virtual machine on your Mac, Windows or Linux PC. Free, open source, and no dual boot required." path="/">
+<Base title="Try Omarchy on Mac, Windows or in your browser" description="Explore the Omarchy desktop in your browser without installing anything, or download the app for Mac or Windows." path="/">
   <TryPage client:load />
 </Base>
 ''')
@@ -61,17 +65,16 @@ import { TryPage } from '@/astro/pages/TryPage'
 import Base from '../layouts/Base.astro'
 import { TryLinuxPage } from '@/astro/pages/TryLinuxPage'
 ---
-<Base title="Try Omarchy for Linux" description="Run the Omarchy desktop in a window on your Linux PC. A Flatpak app with guided setup and automatic updates, without replacing your distro." path="/linux/">
+<Base title="Try Omarchy for Linux archive" description="The final Linux Flatpak, guest images and setup guide. To explore Omarchy without installing anything, try the browser demo." path="/linux/">
   <TryLinuxPage client:load />
 </Base>
 ''')
-    edit(work / 'src/astro/pages/TryPage.tsx', "guide: '/try/linux/'", "guide: '/linux/'")
     edit(work / 'src/astro/pages/TryLinuxPage.tsx', 'href="/try/"', 'href="/"')
     base = work / 'src/layouts/Base.astro'
     edit(base, "import { ClientRouter } from 'astro:transitions'", '')
     edit(base, '<ClientRouter fallback="swap" />', '')
     edit(base, 'const url = `${SITE_URL}${path}`', "const url = `https://tryomarchy.com${path}`")
-    edit(base, 'const ogImage = socialImage(path)', "const ogImage = { url: 'https://tryomarchy.com/og.png?v=2', width: '1200', height: '630', alt: 'Try Omarchy on Mac, Windows and Linux' }")
+    edit(base, 'const ogImage = socialImage(path)', "const ogImage = { url: 'https://tryomarchy.com/og.png?v=3', width: '1200', height: '630', alt: 'Try Omarchy on Mac, Windows or in your browser' }")
     text = base.read_text()
     text = re.sub(r'\s*<script is:inline defer data-domain="omarchy.org"[^>]+/>', '', text)
     text = re.sub(r'\s*\{Object.entries\(locales\).*?\)\)\}', '', text, flags=re.S)
@@ -86,11 +89,8 @@ import { TryLinuxPage } from '@/astro/pages/TryLinuxPage'
     edit(work / 'src/lib/hash-scroll.ts', "if (window.location.pathname === '/') {", "if (window.location.origin === 'https://omarchy.org' && window.location.pathname === '/') {")
     # Native <a> links outside the Link wrapper need their public destination.
     edit(work / 'src/components/SiteHeader.tsx', 'href="/news/rss.xml"', 'href="https://omarchy.org/news/rss.xml"')
-    # No language site has /linux/, so language links from it open that
-    # language's front page. Point them at /try/linux/ once #461 is live.
+    # No language site has the Linux archive, so use its front page.
     edit(work / 'src/i18n/site.ts', 'hasTranslation(code, path) ? path + suffix', "hasTranslation(code, path) && path !== '/linux/' ? path + suffix")
-    # TryPage and TryLinuxPage are the exact components proposed upstream,
-    # with only link destinations adapted above.
     run('npm', 'run', 'build', cwd=work)
     built = work / 'dist/client'
     # Keep these checks close to the exporter: missing WASM was the easiest
@@ -111,7 +111,19 @@ import { TryLinuxPage } from '@/astro/pages/TryLinuxPage'
         shutil.copyfile(built / filename, dest)
     # Keep old shared page anchors working for previously shared links.
     html = (ROOT / 'index.html').read_text()
-    html = html.replace('<body>', '''<body><script>if(location.hash==='#to-mac'||location.hash==='#to-windows'){history.replaceState(history.state,'',location.pathname+location.search+location.hash.replace('#to-','#'))}</script>''')
+    html = html.replace('<body>', '''<body><script>
+function redirectLinuxBookmark() {
+  if (location.hash === '#linux' || location.hash === '#linux-quick-start') {
+    const target = location.hash === '#linux-quick-start' ? '#install' : '';
+    location.replace('/linux/' + location.search + target);
+  }
+}
+redirectLinuxBookmark();
+window.addEventListener('hashchange', redirectLinuxBookmark);
+if (location.hash === '#to-mac' || location.hash === '#to-windows') {
+  history.replaceState(history.state, '', location.pathname + location.search + location.hash.replace('#to-', '#'));
+}
+</script>''')
     (ROOT / 'index.html').write_text(html)
     (ROOT / 'omarchy-source.json').write_text(json.dumps({
         'repository': SOURCE, 'revision': REVISION,

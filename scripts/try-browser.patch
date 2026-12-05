@@ -1,0 +1,434 @@
+--- a/src/astro/pages/TryPage.tsx
++++ b/src/astro/pages/TryPage.tsx
+@@ -1,7 +1,8 @@
+ import { useRef, useState } from 'react'
+ import { t } from '@/i18n/site'
+ import { scrollToAnchor } from '@/lib/anchor-scroll'
+-import { LINUX_INSTALLER, LINUX_REPO as LINUX } from '@/lib/try-linux'
++import { BROWSER_DEMO } from '@/lib/try-browser'
++import { cn } from '@/lib/utils'
+ import { latestMacDownload, MAC_RELEASES } from '@/lib/try-mac'
+ import { OmarchyWordmark, WORDMARK_BANDS } from '@/components/Brand'
+ import { HeroNavGhost } from '@/components/SiteHeader'
+@@ -13,8 +14,8 @@
+   DownloadIcon,
+   ArrowUpRightIcon,
+ } from '@/components/icons'
+-import { LinuxIcon } from '@/components/icons/LinuxIcon'
+-import { Button } from '@/components/ui/button'
++import { GlobeIcon } from '@/components/icons/GlobeIcon'
++import { Button, buttonVariants } from '@/components/ui/button'
+ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+
+ const MAC = 'https://github.com/omacom/try-omarchy'
+@@ -83,56 +84,42 @@
+       ),
+     ],
+   },
+-  {
+-    id: 'linux',
+-    name: t('Try Omarchy for Linux'),
+-    icon: LinuxIcon,
+-    requirements: t('x86_64 · KVM · Flatpak'),
+-    description: t(
+-      'Omarchy in a Flatpak app for your Linux desktop, with guided setup.',
+-    ),
+-    features: [
+-      t('GPU acceleration with a CPU fallback'),
+-      t('Clipboard, file drops, and a shared folder'),
+-      t('Installs and updates through your software center'),
+-    ],
+-    note: t(
+-      'KVM is required. Setup downloads about 2 GB. Ubuntu and NixOS need Flatpak support first. ARM is not supported.',
+-    ),
+-    download: LINUX_INSTALLER,
+-    label: t('Download for Linux'),
+-    source: LINUX,
+-    guide: '/try/linux/',
+-    guideLabel: t('Linux quick start'),
+-    quickStart: [
+-      t(
+-        'Download TryOmarchy.flatpakref and open it with your software center, then choose Install.',
+-      ),
+-      t(
+-        'Open Try Omarchy from your app menu and choose Set up Omarchy. My own username and password lets Omarchy’s setup ask for them, or Quick start skips that.',
+-      ),
+-      t(
+-        'Setup downloads Omarchy (about 2 GB) and starts it. The quick-start account’s username and password are both omarchy.',
+-      ),
+-    ],
+-  },
+ ]
++
++const browser = {
++  id: 'browser',
++  name: t('Omarchy in your browser'),
++  icon: GlobeIcon,
++  requirements: t('Desktop browser'),
++  description: t('Explore a live Omarchy desktop without installing anything.'),
++  features: [
++    t('Open a terminal and try tiling windows'),
++    t('Explore the launcher and keyboard shortcuts'),
++    t('Start fresh with each session'),
++  ],
++  note: t('An independent community demo. Changes are discarded when you leave.'),
++  download: BROWSER_DEMO,
++  label: t('Try in browser'),
++  source: undefined,
++  guideLabel: undefined,
++}
++const options = [...platforms, browser]
+
+ const benefits = [
+   [
+     t('Keep your current setup.'),
+     t(
+-      'Omarchy runs in an app on your computer. Your existing operating system stays in place.',
++      'The desktop apps run Omarchy in a virtual machine. The browser demo needs no installation.',
+     ),
+   ],
+   [
+     t('The whole Linux desktop.'),
+-    t('Tile your windows. Find your theme. Install Linux apps. Make it yours.'),
++    t('Tile your windows, explore the launcher, and get to know Omarchy’s keyboard shortcuts.'),
+   ],
+   [
+     t('Move between desktops.'),
+     t(
+-      'Copy text and images between desktops. Share a folder with the computer you already use.',
++      'With the Mac and Windows apps, copy text and images and share a folder with your host computer.',
+     ),
+   ],
+ ]
+@@ -140,25 +127,25 @@
+   [
+     t('Does this replace my operating system?'),
+     t(
+-      'No. Omarchy runs in a virtual machine inside an app, on macOS, Windows or Linux. There is no repartitioning or dual boot. Windows setup may enable its virtualization feature and ask for a restart.',
++      'No. The Mac and Windows apps use a virtual machine. The browser demo runs online. Windows setup may enable virtualization and ask for a restart.',
+     ),
+   ],
+   [
+     t('Is this the full Omarchy desktop?'),
+     t(
+-      'Yes. You get the Omarchy desktop, themes, and Linux apps. Hardware support and host integration differ between Mac, Windows and Linux. Performance depends on your computer; video decoding on Mac is currently CPU-only.',
++      'Yes. The browser demo streams an Omarchy desktop and gives you a fresh session each time. The desktop apps let you install Linux apps and keep your setup.',
+     ),
+   ],
+   [
+     t('Do I have to use a ready-made account?'),
+     t(
+-      'No. On Windows and Linux, setup defaults to your own username and password, which Omarchy’s normal setup asks for. Quick start skips that and signs you in with a ready-made account named omarchy, with the password omarchy. It is a regular Omarchy user, not a time-limited trial. Its sudo does not ask for a password and SSH accepts only keys for it; run passwd to set your own password. You make this choice once, when Omarchy is first set up.',
++      'No. On Windows, setup defaults to your own username and password, which Omarchy’s normal setup asks for. Quick start skips that and signs you in with a ready-made account named omarchy, with the password omarchy. It is a regular Omarchy user, not a time-limited trial. Its sudo does not ask for a password and SSH accepts only keys for it; run passwd to set your own password. You make this choice once, when Omarchy is first set up.',
+     ),
+   ],
+   [
+     t('Will my Linux files stay between sessions?'),
+     t(
+-      'Yes. What you install and save stays in the VM. Windows keeps the Linux disk in the folder you chose during setup, and Linux keeps it with the app unless you choose another folder. Mac keeps it in the app’s data folder, and updating or deleting the app leaves it in place.',
++      'The Mac and Windows apps keep your files in their virtual machines. The browser demo discards everything at the end of the session.',
+     ),
+   ],
+ ]
+@@ -269,11 +256,11 @@
+             >
+               {t('The full Omarchy desktop.')}
+               <br />
+-              {t('On your Mac, Windows or Linux PC.')}
++              {t('On Mac, Windows or in your browser.')}
+             </h1>
+             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+               {t(
+-                'Download the app, open it, and follow the guided setup. The app prepares the virtual machine for you, and what you install or change stays.',
++                'Open the browser demo to take a look, or download the Mac or Windows app to keep your setup between sessions.',
+               )}
+             </p>
+             <div
+@@ -298,10 +285,17 @@
+                   <DownloadIcon />
+                 </Button>
+               ))}
++              <a
++                href={BROWSER_DEMO}
++                className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}
++              >
++                <GlobeIcon />
++                {browser.label}
++                <ArrowUpRightIcon />
++              </a>
+             </div>
+             <p className="mt-4 text-xs leading-relaxed text-text-secondary">
+-              {t('Free & open source')} · {t('Apple Silicon')} ·{' '}
+-              {t('Windows 10 & 11')} · {t('Linux with KVM')}
++              {t('Apple Silicon')} · {t('Windows 10 & 11')} · {t('Desktop browsers')}
+             </p>
+           </div>
+         </div>
+@@ -323,10 +317,6 @@
+               <TabsTrigger value="windows" className="px-4">
+                 <WindowsIcon />
+                 {t('Windows')}
+-              </TabsTrigger>
+-              <TabsTrigger value="linux" className="px-4">
+-                <LinuxIcon />
+-                {t('Linux')}
+               </TabsTrigger>
+             </TabsList>
+           </div>
+@@ -374,28 +364,6 @@
+               </figcaption>
+             </figure>
+           </TabsContent>
+-          <TabsContent value="linux">
+-            <figure>
+-              <img
+-                src="/images/try/linux.webp"
+-                width="1920"
+-                height="1080"
+-                className="aspect-[1280/803] w-full border border-border-subtle bg-bg-deep object-contain"
+-                alt={t(
+-                  'Try Omarchy in a window on Ubuntu, with fastfetch and btop running in Omarchy.',
+-                )}
+-              />
+-              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-x-4 text-xs text-text-secondary">
+-                <span>
+-                  {t('Omarchy on Ubuntu. Your distro stays as it is.')}
+-                </span>
+-                <a className={link} href={LINUX}>
+-                  {t('Linux on GitHub')}
+-                  <ArrowUpRightIcon className="size-4" />
+-                </a>
+-              </figcaption>
+-            </figure>
+-          </TabsContent>
+         </Tabs>
+       </section>
+       <section className={section}>
+@@ -426,11 +394,11 @@
+           <SectionHeading
+             title={t('Try Omarchy on your computer')}
+             description={t(
+-              'Download the app for your Mac, Windows or Linux PC.',
++              'Download for Mac or Windows, or open the browser demo.',
+             )}
+           />
+           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+-            {platforms.map(
++            {options.map(
+               ({
+                 id,
+                 name,
+@@ -447,7 +415,10 @@
+                 <article
+                   key={id}
+                   id={id}
+-                  className="flex min-w-0 scroll-mt-24 flex-col border border-border-subtle bg-bg p-6 sm:p-8"
++                  className={cn(
++                    'flex min-w-0 scroll-mt-24 flex-col border border-border-subtle bg-bg p-6 sm:p-8',
++                    id === browser.id && 'md:max-lg:col-span-2 md:max-lg:w-[calc((100%-1.25rem)/2)] md:max-lg:justify-self-center',
++                  )}
+                 >
+                   <div className="flex items-center gap-3">
+                     <Icon className="size-7 shrink-0 text-brand" />
+@@ -478,6 +449,14 @@
+                   </p>
+                   {id === 'mac' ? (
+                     <MacDownloadButton />
++                  ) : id === browser.id ? (
++                    <a
++                      href={download}
++                      className={cn(buttonVariants({ size: 'lg' }), 'mt-auto w-full')}
++                    >
++                      <ArrowUpRightIcon />
++                      {label}
++                    </a>
+                   ) : (
+                     <Button
+                       nativeButton={false}
+@@ -489,25 +468,34 @@
+                       {label}
+                     </Button>
+                   )}
+-                  <a
+-                    className={`${link} mt-3 justify-center text-center`}
+-                    href={`#${id}-quick-start`}
+-                  >
+-                    {guideLabel}
+-                    <ArrowUpRightIcon className="size-4 shrink-0" />
+-                  </a>
+-                  <div className="mt-1 flex justify-center gap-5">
+-                    <a className={link} href={`${source}/releases`}>
+-                      {t('Release notes')}
+-                    </a>
+-                    <a className={link} href={source}>
+-                      {t('Source code')}
+-                    </a>
+-                  </div>
++                  {source && (
++                    <>
++                      <a
++                        className={`${link} mt-3 justify-center text-center`}
++                        href={`#${id}-quick-start`}
++                      >
++                        {guideLabel}
++                        <ArrowUpRightIcon className="size-4 shrink-0" />
++                      </a>
++                      <div className="mt-1 flex justify-center gap-5">
++                        <a className={link} href={`${source}/releases`}>
++                          {t('Release notes')}
++                        </a>
++                        <a className={link} href={source}>
++                          {t('Source code')}
++                        </a>
++                      </div>
++                    </>
++                  )}
+                 </article>
+               ),
+             )}
+           </div>
++          <p className="mt-4 text-sm text-text-secondary">
++            <a className={link} href="/linux/">
++              {t('Archived Linux app')}
++            </a>
++          </p>
+         </div>
+       </section>
+       <section className={section}>
+@@ -516,7 +504,7 @@
+             title={t('Up and running.')}
+             description={t('Three steps to your Linux desktop.')}
+           />
+-          <div className="mt-9 grid gap-10 md:grid-cols-2 lg:grid-cols-3">
++          <div className="mt-9 grid gap-10 md:grid-cols-2">
+             {platforms.map(
+               ({ id, icon: Icon, guideLabel, quickStart, guide }) => (
+                 <article
+--- a/src/astro/pages/TryLinuxPage.tsx
++++ b/src/astro/pages/TryLinuxPage.tsx
+@@ -1,5 +1,7 @@
+ import { useState } from 'react'
+ import { t } from '@/i18n/site'
++import { BROWSER_DEMO } from '@/lib/try-browser'
++import { cn } from '@/lib/utils'
+ import { LINUX_INSTALLER, LINUX_REPO } from '@/lib/try-linux'
+ import { SectionHeading } from '@/components/SectionHeading'
+ import {
+@@ -8,12 +10,11 @@
+   CopyIcon,
+   DownloadIcon,
+ } from '@/components/icons'
+-import { LinuxIcon } from '@/components/icons/LinuxIcon'
+-import { Button } from '@/components/ui/button'
++import { GlobeIcon } from '@/components/icons/GlobeIcon'
++import { buttonVariants } from '@/components/ui/button'
+ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
+
+ const HELP = `${LINUX_REPO}/blob/master/docs/LINUX-HELP.md`
+-const TESTING = `${LINUX_REPO}/blob/master/docs/LINUX-HARDWARE-TESTING.md`
+ const wrap = 'mx-auto max-w-6xl px-5 sm:px-8'
+ const section = 'border-t border-border-subtle py-14 sm:py-20'
+ const link =
+@@ -123,7 +124,7 @@
+   [
+     t('How do updates work?'),
+     t(
+-      'The installer adds the Try Omarchy update source, so new versions of the app arrive through your software center like your other apps, or with flatpak update. Your VM and files carry over. Omarchy itself updates from its own menu, under Update, the same as on any Omarchy install.',
++      'The final Flatpak remains available through your software center or flatpak update. The Linux app no longer receives new releases. Updates inside Omarchy are separate from the Flatpak.',
+     ),
+   ],
+   [
+@@ -137,17 +138,6 @@
+     t(
+       'Uninstalling keeps your VM unless you also delete the app’s data, so reinstalling picks up where you left off. Delete this VM in the app’s home screen menu removes a VM in the app’s default storage. A VM in a folder you chose yourself stays there even if you uninstall the app and delete its data.',
+     ),
+-  ],
+-  [
+-    t('What is not in the Linux app yet?'),
+-    <>
+-      {t(
+-        'Touchpad gestures, USB passthrough, bridged networking and fingerprint unlock for sudo. Omarchy inside it is the regular desktop, and files, backups, recovery, the camera and audio device switching all work. Reports from real hardware help.',
+-      )}{' '}
+-      <a className={inlineLink} href={TESTING}>
+-        {t('See the hardware testing checklist.')}
+-      </a>
+-    </>,
+   ],
+ ]
+
+@@ -167,36 +157,26 @@
+           style={{ fontFamily: 'var(--font-mono)' }}
+           className="mx-auto max-w-3xl text-2xl leading-snug font-medium tracking-tight text-text sm:text-3xl"
+         >
+-          {t('The full Omarchy desktop.')}
+-          <br />
+-          {t('In a window on your Linux PC.')}
++          {t('Try Omarchy for Linux is archived.')}
+         </h1>
+         <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+           {t(
+-            'Omarchy runs in a virtual machine, so you can use its apps, themes and keyboard-first workflow without replacing your distro or repartitioning a drive. Install it like any other app.',
++            'To explore Omarchy on Linux, try the browser demo. The final Flatpak, guest images and setup guide are still available if you need to reinstall or use an existing VM.',
+           )}
+         </p>
+         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+-          <Button
+-            nativeButton={false}
+-            render={<a href={LINUX_INSTALLER} />}
+-            size="lg"
+-          >
+-            <LinuxIcon />
+-            {t('Download for Linux')}
++          <a href={BROWSER_DEMO} className={buttonVariants({ size: 'lg' })}>
++            <GlobeIcon />
++            {t('Try in browser')}
++            <ArrowUpRightIcon />
++          </a>
++          <a href={LINUX_INSTALLER} className={cn(buttonVariants({ size: 'lg', variant: 'outline' }))}>
+             <DownloadIcon />
+-          </Button>
+-          <Button
+-            nativeButton={false}
+-            render={<a href="#install" />}
+-            size="lg"
+-            variant="outline"
+-          >
+-            {t('How to install')}
+-          </Button>
++            {t('Download archived Flatpak')}
++          </a>
+         </div>
+         <p className="mt-4 text-xs leading-relaxed text-text-secondary">
+-          {t('Free & open source')} · x86_64 · KVM · Flatpak
++          <a className={link} href="#install">{t('Flatpak setup guide')}</a>
+         </p>
+       </section>
+       <section
+@@ -252,7 +232,7 @@
+                   </>,
+                   openApp,
+                   t(
+-                    'Click the Omarchy window and press Super+Space for Omarchy’s menu. App updates arrive through your software center.',
++                    'Click the Omarchy window and press Super+Space for Omarchy’s menu.',
+                   ),
+                 ]}
+               />
+@@ -311,7 +291,7 @@
+                   </>,
+                   openApp,
+                   t(
+-                    'Update the app later with flatpak update, or from your software center.',
++                    'Click the Omarchy window and press Super+Space for Omarchy’s menu.',
+                   ),
+                 ]}
+               />
+@@ -363,9 +343,6 @@
+               <a className={link} href={LINUX_REPO}>
+                 {t('Source code')}
+               </a>
+-              <a className={link} href={`${LINUX_REPO}/issues`}>
+-                {t('Report a problem')}
+-              </a>
+               <a className={link} href="/try/">
+                 {t('Mac and Windows')}
+               </a>

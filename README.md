@@ -12,13 +12,13 @@ To rebuild with Node 24+ and Python 3:
 python3 scripts/export-omarchy.py
 ```
 
-An optional path to an existing source checkout reuses its installed dependencies. The exporter copies the pinned commit into a temporary build directory. It adjusts only the standalone entry points, metadata, and outbound navigation, then copies the static output and required assets. The source checkout is not modified.
+An optional path to an existing source checkout reuses its installed dependencies. The exporter copies the pinned commit into a temporary build directory. It applies `scripts/try-browser.patch` for the standalone site, adjusts metadata and navigation, and copies the static output and required assets. The source checkout is read-only.
 
-## Linux
+## Browser demo and Linux archive
 
-Linux is part of the upstream proposal. Its `TryPage` covers Mac, Windows and Linux, and `TryLinuxPage` is the Linux setup page, served upstream at `/try/linux/`. The exporter builds `TryLinuxPage` at `/linux/` here, the address the launch posts and the installer's homepage use, and points the two links between the pages at `/` and `/linux/`. `_redirects` sends `/try/` and `/try/linux/` to the same pages.
+The homepage links to the independent browser demo at [tryomarchy.dev](https://tryomarchy.dev/). The archived Linux app keeps its setup and download page at `/linux/`, the address used by the installer and launch posts. The old `/try/linux/` path and homepage Linux bookmarks point to the archive.
 
-`linux.flatpakref` is the installer every Linux link points to, on this site and in the upstream proposal. It must match the `.flatpakref` in the latest Linux app release, which adds the update repository at `https://flatpak.tryomarchy.com/repo/`. `_headers` serves it with the Flatpak MIME type so browsers hand it to Software.
+`linux.flatpakref` is the installer for the final Linux app release. It adds the signed repository at `https://flatpak.tryomarchy.com/repo/`. Keep the file and its Flatpak MIME type in `_headers` so browsers hand it to Software.
 
 The shared components and styles come directly from that source. Omarchy navigation and language links lead to the official site. Local download links stay on this page. The official site's analytics integration is omitted; Cloudflare injects its existing Web Analytics script independently.
 
@@ -56,4 +56,4 @@ Brand assets, theme previews, UI source, fonts, and ttfx engine are from the pin
 launcher can show `curl -fsSL https://tryomarchy.com/import | bash`. Preserve
 this route alongside the download and bootstrap routes.
 
-Keep `/download`, `/TryOmarchy.exe`, `/bootstrap.ps1`, `/linux/`, and `/linux.flatpakref` working. After the official `/try/` page is approved and live, redirect the landing page to `https://omarchy.org/try/` and `/linux/` to `https://omarchy.org/try/linux/`. Keep serving `/linux.flatpakref` here, since the official page links to it, and preserve the executable and bootstrap routes. No landing-page redirect is enabled yet.
+Keep `/download`, `/TryOmarchy.exe`, `/bootstrap.ps1`, `/linux/`, and `/linux.flatpakref` working. If the landing page later moves to `https://omarchy.org/try/`, carry over the browser option and preserve these routes on this domain.
