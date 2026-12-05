@@ -226,26 +226,77 @@
 +              'Download for Mac or Windows, or open the browser demo.',
              )}
            />
-           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
 -            {platforms.map(
++          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-0">
 +            {options.map(
                ({
                  id,
                  name,
-@@ -447,7 +415,10 @@
+@@ -447,37 +415,50 @@
                  <article
                    key={id}
                    id={id}
 -                  className="flex min-w-0 scroll-mt-24 flex-col border border-border-subtle bg-bg p-6 sm:p-8"
 +                  className={cn(
-+                    'flex min-w-0 scroll-mt-24 flex-col border border-border-subtle bg-bg p-6 sm:p-8',
++                    'flex min-w-0 scroll-mt-24 flex-col border border-border-subtle bg-bg p-6 sm:p-8 lg:row-span-3 lg:grid lg:grid-rows-subgrid',
 +                    id === browser.id && 'md:max-lg:col-span-2 md:max-lg:w-[calc((100%-1.25rem)/2)] md:max-lg:justify-self-center',
 +                  )}
                  >
-                   <div className="flex items-center gap-3">
-                     <Icon className="size-7 shrink-0 text-brand" />
-@@ -478,6 +449,14 @@
-                   </p>
+-                  <div className="flex items-center gap-3">
+-                    <Icon className="size-7 shrink-0 text-brand" />
+-                    <div>
+-                      <h3 className="text-lg font-semibold text-text">
+-                        {name}
+-                      </h3>
+-                      <p className="mt-1 text-xs text-text-secondary">
+-                        {requirements}
+-                      </p>
++                  <div>
++                    <div className="flex items-center gap-3">
++                      <Icon className="size-7 shrink-0 text-brand" />
++                      <div>
++                        <h3 className="text-lg font-semibold text-text">
++                          {name}
++                        </h3>
++                        <p className="mt-1 text-xs text-text-secondary">
++                          {requirements}
++                        </p>
++                      </div>
+                     </div>
++                    <p className="mt-5 text-sm leading-relaxed text-text-secondary">
++                      {description}
++                    </p>
++                    <ul className="my-6 divide-y divide-border-subtle text-sm text-text-secondary">
++                      {features.map((feature) => (
++                        <li key={feature} className="flex gap-3 py-3">
++                          <span aria-hidden="true" className="text-brand">
++                            +
++                          </span>
++                          {feature}
++                        </li>
++                      ))}
++                    </ul>
++                    <p className="mb-6 text-xs leading-relaxed text-text-secondary">
++                      {note}
++                    </p>
+                   </div>
+-                  <p className="mt-5 text-sm leading-relaxed text-text-secondary">
+-                    {description}
+-                  </p>
+-                  <ul className="my-6 divide-y divide-border-subtle text-sm text-text-secondary">
+-                    {features.map((feature) => (
+-                      <li key={feature} className="flex gap-3 py-3">
+-                        <span aria-hidden="true" className="text-brand">
+-                          +
+-                        </span>
+-                        {feature}
+-                      </li>
+-                    ))}
+-                  </ul>
+-                  <p className="mb-6 text-xs leading-relaxed text-text-secondary">
+-                    {note}
+-                  </p>
                    {id === 'mac' ? (
                      <MacDownloadButton />
 +                  ) : id === browser.id ? (
@@ -259,7 +310,7 @@
                    ) : (
                      <Button
                        nativeButton={false}
-@@ -489,25 +468,34 @@
+@@ -489,25 +470,34 @@
                        {label}
                      </Button>
                    )}
@@ -279,9 +330,9 @@
 -                    </a>
 -                  </div>
 +                  {source && (
-+                    <>
++                    <div>
 +                      <a
-+                        className={`${link} mt-3 justify-center text-center`}
++                        className={`${link} mt-3 w-full justify-center text-center`}
 +                        href={`#${id}-quick-start`}
 +                      >
 +                        {guideLabel}
@@ -295,7 +346,7 @@
 +                          {t('Source code')}
 +                        </a>
 +                      </div>
-+                    </>
++                    </div>
 +                  )}
                  </article>
                ),
@@ -309,7 +360,7 @@
          </div>
        </section>
        <section className={section}>
-@@ -516,7 +504,7 @@
+@@ -516,7 +506,7 @@
              title={t('Up and running.')}
              description={t('Three steps to your Linux desktop.')}
            />
