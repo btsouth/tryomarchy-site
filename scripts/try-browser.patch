@@ -361,16 +361,20 @@
    ),
  ]
 
-@@ -123,7 +124,7 @@
-   [
-     t('How do updates work?'),
-     t(
--      'The installer adds the Try Omarchy update source, so new versions of the app arrive through your software center like your other apps, or with flatpak update. Your VM and files carry over. Omarchy itself updates from its own menu, under Update, the same as on any Omarchy install.',
-+      'Software or flatpak update can bring installs from the signed repository to the final Flatpak release. Updates inside Omarchy are separate from the Flatpak.',
-     ),
+@@ -121,12 +122,6 @@
+     </>,
    ],
    [
-@@ -137,17 +138,6 @@
+-    t('How do updates work?'),
+-    t(
+-      'The installer adds the Try Omarchy update source, so new versions of the app arrive through your software center like your other apps, or with flatpak update. Your VM and files carry over. Omarchy itself updates from its own menu, under Update, the same as on any Omarchy install.',
+-    ),
+-  ],
+-  [
+     t('How do I get my keyboard back?'),
+     t(
+       'On Wayland, Super and your other shortcuts go to Omarchy while its window is focused. On X11, Omarchy captures the keyboard only while the pointer is over its window; move it out to use your desktop’s shortcuts. Ctrl+Alt+G releases the keyboard until you click the window again. Ctrl+Alt+F switches fullscreen.',
+@@ -137,17 +132,6 @@
      t(
        'Uninstalling keeps your VM unless you also delete the app’s data, so reinstalling picks up where you left off. Delete this VM in the app’s home screen menu removes a VM in the app’s default storage. A VM in a folder you chose yourself stays there even if you uninstall the app and delete its data.',
      ),
@@ -388,7 +392,7 @@
    ],
  ]
 
-@@ -167,36 +157,26 @@
+@@ -167,36 +151,26 @@
            style={{ fontFamily: 'var(--font-mono)' }}
            className="mx-auto max-w-3xl text-2xl leading-snug font-medium tracking-tight text-text sm:text-3xl"
          >
@@ -436,7 +440,7 @@
          </p>
        </section>
        <section
-@@ -252,7 +232,7 @@
+@@ -252,7 +226,7 @@
                    </>,
                    openApp,
                    t(
@@ -445,7 +449,7 @@
                    ),
                  ]}
                />
-@@ -311,7 +291,7 @@
+@@ -311,7 +285,7 @@
                    </>,
                    openApp,
                    t(
@@ -454,7 +458,7 @@
                    ),
                  ]}
                />
-@@ -363,9 +343,6 @@
+@@ -363,9 +337,6 @@
                <a className={link} href={LINUX_REPO}>
                  {t('Source code')}
                </a>
