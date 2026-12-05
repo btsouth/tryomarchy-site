@@ -48,6 +48,8 @@ Check desktop and mobile layouts, the theme picker, search, footer, and animated
 
 Mac screenshot: https://github.com/user-attachments/assets/1368a8f5-5099-43e4-8d3b-3d7d7fba0326 from the [Mac README](https://github.com/omacom/try-omarchy). The Windows still is a frame of the Windows 11 laptop recording, and the Linux still is Ubuntu 24.04 running Linux preview 3; `docs/try-media.md` in the source has the capture details. The Mac and Windows app versions are unknown. A maintainer-provided Mac recording can replace the still later.
 
+Keep the published recording at `/images/try/windows.mp4` available for the [Windows README](https://github.com/omacom/try-omarchy-windows#readme).
+
 Brand assets, theme previews, UI source, fonts, and ttfx engine are from the pinned Omarchy site. The Omarchy brand remains subject to its trademark rights. The optional music track is “We Can Fix Everything (The Ultimate Machine)” by Kevin Koontz, credited in the shared music control. Font license notices remain in `fonts/OFL.txt`.
 
 ## Downloads and migration

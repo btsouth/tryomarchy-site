@@ -21,10 +21,23 @@
  import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 
  const MAC = 'https://github.com/omacom/try-omarchy'
-@@ -83,56 +84,42 @@
-       ),
+@@ -66,7 +67,7 @@
+       t('Setup may enable virtualization and require a restart'),
      ],
-   },
+     note: t(
+-      'Hardware virtualization is required. Setup downloads about 2 GB. Windows on ARM is not supported.',
++      'Hardware virtualization is required. Setup downloads about 2.4 GB. Windows on ARM is not supported.',
+     ),
+     download: `${WINDOWS}/releases/latest/download/TryOmarchy.exe`,
+     label: t('Download for Windows'),
+@@ -79,60 +80,46 @@
+         'Choose where to store Omarchy. If prompted, allow Windows Hypervisor Platform, restart, and reopen the app.',
+       ),
+       t(
+-        'Pick your account. My own username and password lets Omarchy’s setup ask for them, or Quick start signs you in as omarchy with the password omarchy. Setup then downloads Omarchy (about 2 GB) and starts it.',
+-      ),
+-    ],
+-  },
 -  {
 -    id: 'linux',
 -    name: t('Try Omarchy for Linux'),
@@ -55,11 +68,12 @@
 -      ),
 -      t(
 -        'Setup downloads Omarchy (about 2 GB) and starts it. The quick-start account’s username and password are both omarchy.',
--      ),
--    ],
--  },
++        'Pick your account. My own username and password lets Omarchy’s setup ask for them, or Quick start signs you in as omarchy with the password omarchy. Setup then downloads the guest image and graphics runtime (about 2.4 GB total) and starts Omarchy.',
+       ),
+     ],
+   },
  ]
-+
+
 +const browser = {
 +  id: 'browser',
 +  name: t('Omarchy in your browser'),
@@ -78,7 +92,7 @@
 +  guideLabel: undefined,
 +}
 +const options = [...platforms, browser]
-
++
  const benefits = [
    [
      t('Keep your current setup.'),
@@ -329,12 +343,30 @@
  const wrap = 'mx-auto max-w-6xl px-5 sm:px-8'
  const section = 'border-t border-border-subtle py-14 sm:py-20'
  const link =
+@@ -84,7 +85,7 @@
+     'A 64-bit x86 PC with hardware virtualization (KVM). ARM is not supported.',
+   ),
+   t(
+-    'About 15 GB of free disk space. The VM’s disk is 24 GB, but it only takes up the space Omarchy actually uses.',
++    'Allow 14 GiB (about 15 GB) of free space for setup, plus space for the GNOME runtime if you need it. The 24 GiB virtual disk grows as Omarchy uses it.',
+   ),
+   t(
+     '8 GB of memory is recommended. The app sizes Omarchy to your PC, and you can change its memory in Settings.',
+@@ -93,7 +94,7 @@
+     'A Wayland or X11 desktop. Tested on Ubuntu, Fedora, Linux Mint and NixOS, and with KDE Plasma and Xfce.',
+   ),
+   t(
+-    'The Flatpak has no direct access to your home folder. Files reach it through your desktop’s file chooser or a shared folder you pick. It can start programs outside its sandbox, which it uses only to list your apps and open the ones you allow in Settings.',
++    'Share files through your desktop’s file chooser or a folder you pick. The Flatpak can read KDE keyboard settings and has permission to start programs outside its sandbox. Try Omarchy uses this to list your host apps and open the ones you allow in Settings.',
+   ),
+ ]
+
 @@ -123,7 +124,7 @@
    [
      t('How do updates work?'),
      t(
 -      'The installer adds the Try Omarchy update source, so new versions of the app arrive through your software center like your other apps, or with flatpak update. Your VM and files carry over. Omarchy itself updates from its own menu, under Update, the same as on any Omarchy install.',
-+      'The final Flatpak remains available through your software center or flatpak update. The Linux app no longer receives new releases. Updates inside Omarchy are separate from the Flatpak.',
++      'Software or flatpak update can bring installs from the signed repository to the final Flatpak release. Updates inside Omarchy are separate from the Flatpak.',
      ),
    ],
    [

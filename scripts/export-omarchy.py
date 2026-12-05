@@ -99,12 +99,14 @@ import { TryLinuxPage } from '@/astro/pages/TryLinuxPage'
                      'music/kevin_koontz-we_can_fix_everything.mp3',
                      'data/search-index.json']:
         assert (built / required).is_file(), required
-    for directory in ['_astro', 'ttfx', 'music', 'images/try', 'assets/images/theme-previews']:
+    for directory in ['_astro', 'ttfx', 'music', 'assets/images/theme-previews']:
         dest = ROOT / directory
         if dest.exists():
             shutil.rmtree(dest)
         shutil.copytree(built / directory, dest)
-    for filename in ['index.html', 'linux/index.html', 'assets/images/favicon.png', 'brand/omarchy-logo.svg', 'brand/omarchy-wordmark.svg',
+    # Copy the generated stills without replacing the Windows demo linked by its README.
+    for filename in ['index.html', 'linux/index.html', 'images/try/mac.webp', 'images/try/windows.webp', 'images/try/linux.webp',
+                     'assets/images/favicon.png', 'brand/omarchy-logo.svg', 'brand/omarchy-wordmark.svg',
                      'brand/oma-logo-mask.svg', 'brand/not-found-wordmark.svg', 'data/search-index.json', 'data/explorer.json']:
         dest = ROOT / filename
         dest.parent.mkdir(parents=True, exist_ok=True)
